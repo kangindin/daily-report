@@ -29,6 +29,25 @@ class MonthlyBudgetTest extends TestCase
             ->assertSessionHasErrors('monthly_limit');
     }
 
+    public function test_user_can_update_the_daily_limit_for_an_existing_setting(): void
+    {
+        $user = User::factory()->create();
+        Setting::create([
+            'user_id' => $user->id,
+            'daily_limit' => 50000,
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('settings.daily-limit.update'), ['daily_limit' => 65000])
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHas('status', 'Batas harian berhasil diperbarui.');
+
+        $this->assertDatabaseHas('settings', [
+            'user_id' => $user->id,
+            'daily_limit' => 65000,
+        ]);
+    }
+
     public function test_dashboard_shows_negative_monthly_budget_and_net_balance(): void
     {
         $user = User::factory()->create();
